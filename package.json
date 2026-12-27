@@ -1,0 +1,59 @@
+{
+  "name": "n8n-nodes-rapidoform",
+  "version": "0.1.0",
+  "description": "Start n8n workflows from signed RapidoForm submissions",
+  "license": "MIT",
+  "author": {
+    "name": "Cinch Data Solutions",
+    "url": "https://www.rapidoform.com",
+    "email": "noreply@github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cinchdatasolutions/n8n-nodes-rapidoform.git"
+  },
+  "homepage": "https://github.com/cinchdatasolutions/n8n-nodes-rapidoform#readme",
+  "bugs": {
+    "url": "https://github.com/cinchdatasolutions/n8n-nodes-rapidoform/issues"
+  },
+  "keywords": [
+    "n8n-community-node-package",
+    "rapidoform",
+    "forms",
+    "submissions"
+  ],
+  "files": [
+    "dist/credentials/*.credentials.js",
+    "dist/nodes/RapidoForm/*.node.js",
+    "dist/nodes/RapidoForm/*.svg"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"for(const file of ['rapidoform.svg','rapidoform.dark.svg'])require('node:fs').copyFileSync('nodes/RapidoForm/'+file,'dist/nodes/RapidoForm/'+file)\"",
+    "lint": "n8n-node lint",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "prepack": "npm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.7.4",
+    "@types/node": "24.19.5",
+    "eslint": "9.29.0",
+    "n8n-workflow": "2.50.15",
+    "typescript": "5.9.3"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/RapidoFormApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/RapidoForm/RapidoFormTrigger.node.js"
+    ],
+    "strict": true
+  }
+}

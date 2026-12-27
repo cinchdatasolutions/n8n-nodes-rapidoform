@@ -1,0 +1,31 @@
+name: Publish RapidoForm Trigger
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-rapidoform-trigger
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'cinchdatasolutions/n8n-nodes-rapidoform' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm pack --ignore-scripts
+      - run: node test/check-package.cjs
+      - name: Publish the checked archive using npm trusted publishing
+        run: npm publish ./n8n-nodes-rapidoform-*.tgz --ignore-scripts --access public --provenance

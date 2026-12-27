@@ -6,7 +6,7 @@ Run an n8n workflow when a respondent completes a [RapidoForm](https://www.rapid
 
 This community node requires a RapidoForm API with signed webhook registration. It has been tested with self-hosted n8n 2.50.20 in a sandbox. It has not been verified by n8n for use on n8n Cloud.
 
-Once the package is available on npm, open **Settings → Community nodes → Install** on your self-hosted n8n instance and enter `n8n-nodes-rapidoform`. Review the permissions and install the package. See the [n8n installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) for self-hosting options.
+Check for a released version with GitHub provenance using `npm view n8n-nodes-rapidoform version dist.attestations`. If the package is available and has provenance, open **Settings → Community nodes → Install** on your self-hosted n8n instance and enter `n8n-nodes-rapidoform`. Review the permissions and install the package. See the [n8n installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) for self-hosting options.
 
 ## Connect a form
 
@@ -21,6 +21,10 @@ Once the package is available on npm, open **Settings → Community nodes → In
 
 With **Simplify Answers** and **Only Answers** enabled, one submission becomes a single item. Question titles are keys. Duplicate labels get numbered so each answer remains accessible. False, zero and blank text retain their values. Turning off **Simplify Answers** keeps the question and response objects in an array. Turning off **Only Answers** adds the form ID and name. The trigger sends the form webhook payload and does not copy media files.
 
+## Example workflow
+
+Create a test form with a short text question called **Subject** and a numeric question called **Score**. Connect **RapidoForm Trigger** to an **If** node. Enable **Simplify Answers** and **Only Answers**. In the If node, use the number comparison **is equal to** with `{{ $json.Score }}` and `0`. Submit a response with **Subject** set to **Trial** and **Score** set to **0**. The true branch should receive one item with both values. Check that a second submission with a positive score uses the false branch before attaching an action.
+
 ## Troubleshooting
 
 Registration requires signing support and HTTPS. If activation is interrupted, check the form’s existing webhook before retrying. The trigger reuses a matching active signed registration. A paused, conflicting, or changed subscription requires review in RapidoForm. Signed data from another form is rejected. A retry of a successful delivery can run downstream steps again. Make side effects idempotent before replaying events.
@@ -28,6 +32,10 @@ Registration requires signing support and HTTPS. If activation is interrupted, c
 ## Development
 
 Use Node.js 24 and npm 11. Run `npm ci --ignore-scripts`, `npm run lint` and `npm test` to check the trigger locally. The tests generate synthetic inputs in memory and require no account credentials. To check the release contents, run `npm pack` followed by `node test/check-package.cjs`.
+
+## Release verification
+
+Run `npx --yes --ignore-scripts @n8n/scan-community-package@1.9.0 .` after building. The **Publish RapidoForm Trigger** workflow on the main branch defaults to checks only. Publishing requires npm trusted publishing for `publish.yml` and an explicit selection of the publish option. The workflow checks the archive, rebuilds it in the publishing job, compares both digests and verifies the exact npm release with n8n's scanner. If verification fails after publication, check the existing registry version before attempting another release. Submit the public package URL to the [n8n Creator Portal](https://creators.n8n.io/nodes) only after checking provenance and installation.
 
 ## Support and license
 

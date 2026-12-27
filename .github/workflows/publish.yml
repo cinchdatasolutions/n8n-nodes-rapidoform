@@ -1,14 +1,47 @@
 name: Publish RapidoForm Trigger
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the checked version to npm with provenance
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
   group: publish-rapidoform-trigger
   cancel-in-progress: false
 jobs:
-  publish:
+  check:
     if: github.repository == 'cinchdatasolutions/n8n-nodes-rapidoform' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      digest: ${{ steps.archive.outputs.digest }}
+      version: ${{ steps.archive.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm pack --ignore-scripts
+      - run: node test/check-package.cjs
+      - id: archive
+        run: |
+          echo "digest=$(sha512sum n8n-nodes-rapidoform-*.tgz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - run: npm publish ./n8n-nodes-rapidoform-*.tgz --ignore-scripts --access public --dry-run
+      - run: npx --yes --ignore-scripts @n8n/scan-community-package@1.9.0 .
+  publish:
+    if: inputs.publish
+    needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     permissions:
@@ -23,9 +56,32 @@ jobs:
           node-version: '24.24.0'
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run lint
-      - run: npm test
+      - run: npm run build
       - run: npm pack --ignore-scripts
-      - run: node test/check-package.cjs
+      - name: Compare the rebuilt archive with the checked release
+        env:
+          EXPECTED: ${{ needs.check.outputs.digest }}
+        run: test "$(sha512sum n8n-nodes-rapidoform-*.tgz | cut -d' ' -f1)" = "$EXPECTED"
       - name: Publish the checked archive using npm trusted publishing
         run: npm publish ./n8n-nodes-rapidoform-*.tgz --ignore-scripts --access public --provenance
+  verify:
+    needs: [check, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Verify registry contents and scan the attested source
+        env:
+          EXPECTED: ${{ needs.check.outputs.digest }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          spec="n8n-nodes-rapidoform@$VERSION"
+          for attempt in 1 2 3 4 5; do
+            if npm pack "$spec" --prefer-online --ignore-scripts; then break; fi
+            sleep 15
+          done
+          test "$(sha512sum n8n-nodes-rapidoform-*.tgz | cut -d' ' -f1)" = "$EXPECTED"
+          npx --yes --ignore-scripts @n8n/scan-community-package@1.9.0 "$spec"

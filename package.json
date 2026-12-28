@@ -1,12 +1,12 @@
 {
   "name": "n8n-nodes-rapidoform",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Start n8n workflows from signed RapidoForm submissions",
   "license": "MIT",
   "author": {
     "name": "Cinch Data Solutions",
     "url": "https://www.rapidoform.com",
-    "email": "noreply@github.com"
+    "email": "info@rapidoform.com"
   },
   "repository": {
     "type": "git",

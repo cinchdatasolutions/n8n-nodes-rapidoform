@@ -14,4 +14,9 @@ const approved = [
   'dist/nodes/RapidoForm/rapidoform.dark.svg',
 ];
 assert.deepEqual(list.trim().split('\n').sort(), approved.map(file => 'package/' + file).sort());
-console.log('Checked the seven release files');
+// The Creator Portal sends ownership confirmation to the published author.
+const manifest = JSON.parse(execFileSync('tar', ['-xOzf', archive, 'package/package.json'], { encoding: 'utf8' }));
+assert.equal(manifest.name, name);
+assert.equal(manifest.version, version);
+assert.equal(manifest.author?.email, 'info@rapidoform.com', 'Use the monitored public RapidoForm contact');
+console.log('Checked the seven release files and publisher contact');

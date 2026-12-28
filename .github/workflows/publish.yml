@@ -79,9 +79,16 @@ jobs:
           VERSION: ${{ needs.check.outputs.version }}
         run: |
           spec="n8n-nodes-rapidoform@$VERSION"
-          for attempt in 1 2 3 4 5; do
-            if npm pack "$spec" --prefer-online --ignore-scripts; then break; fi
-            sleep 15
+          # npm can acknowledge publication several minutes before the version is installable.
+          for attempt in {1..16}; do
+            if npm pack "$spec" --prefer-online --ignore-scripts --fetch-retries=0 --fetch-timeout=10000; then
+              break
+            fi
+            if (( attempt == 16 )); then
+              echo "::error::Could not download $spec after 16 attempts. Check npm processing and rerun only the verify job."
+              exit 1
+            fi
+            sleep 20
           done
-          test "$(sha512sum n8n-nodes-rapidoform-*.tgz | cut -d' ' -f1)" = "$EXPECTED"
+          printf '%s  %s\n' "$EXPECTED" "n8n-nodes-rapidoform-$VERSION.tgz" | sha512sum --check -
           npx --yes --ignore-scripts @n8n/scan-community-package@1.9.0 "$spec"

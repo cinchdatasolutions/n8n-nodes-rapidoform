@@ -4,9 +4,11 @@ Run an n8n workflow when a respondent completes a [RapidoForm](https://www.rapid
 
 ## Installation and compatibility
 
-This community node requires a RapidoForm API with signed webhook registration. It has been tested with self-hosted n8n 2.50.20 in a sandbox. It has not been verified by n8n for use on n8n Cloud.
+This community node requires a RapidoForm API with signed webhook registration. It has been tested with self-hosted n8n 2.50.20 in a sandbox. n8n has approved RapidoForm Trigger for publication. The n8n Cloud release is pending.
 
-Check for a released version with GitHub provenance using `npm view n8n-nodes-rapidoform version dist.attestations`. If the package is available and has provenance, open **Settings → Community nodes → Install** on your self-hosted n8n instance and enter `n8n-nodes-rapidoform`. Review the permissions and install the package. See the [n8n installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) for self-hosting options.
+**Self-hosted n8n.** Check the [published package](https://www.npmjs.com/package/n8n-nodes-rapidoform) and its GitHub provenance using `npm view n8n-nodes-rapidoform version dist.attestations`. If the package is available and has provenance, open **Settings → Community nodes → Install** on your self-hosted n8n instance and enter `n8n-nodes-rapidoform`. Review the permissions and install the package. See the [n8n installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) for self-hosting options.
+
+**n8n Cloud.** Once the release is available, ask an instance owner or admin to search the nodes panel for **RapidoForm Trigger** under **More from the community**. If the node is missing, check that [verified community nodes](https://docs.n8n.io/integrations/community-nodes/installation/verified-install/) are enabled.
 
 ## Connect a form
 
